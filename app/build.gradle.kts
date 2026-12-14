@@ -80,4 +80,14 @@ dependencies {
 
     //navigation
     implementation(libs.navigation.compose)
+
+    //security
+    implementation(libs.androidx.security.crypto)
+
+    //splash screen
+    implementation(libs.androidx.core.splashscreen)
+
+    //pagination
+    implementation(libs.androidx.paging.runtime.ktx)
+    implementation(libs.androidx.paging.compose)
 }
