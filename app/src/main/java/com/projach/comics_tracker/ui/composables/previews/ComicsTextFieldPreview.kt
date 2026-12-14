@@ -7,13 +7,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.projach.comics_tracker.R
 import com.projach.comics_tracker.ui.composables.ComicsTextField
-import com.projach.comics_tracker.ui.composables.models.ComicsTestFieldUiModel
+import com.projach.comics_tracker.ui.composables.models.ComicsTextFieldUiModel
 
 @Preview
 @Composable
 fun ComicsTextFieldPreview(){
     ComicsTextField(
-        comicsTestFieldUiModel = ComicsTestFieldUiModel(
+        comicsTextFieldUiModel = ComicsTextFieldUiModel(
             label = stringResource(R.string.register_user_email),
             hint = stringResource(R.string.register_user_email_hint),
             text = "",

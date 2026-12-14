@@ -117,7 +117,7 @@ fun Content(
         }
         if (comics.itemCount != 0) {
             FloatingActionButton(
-                onClick = {},
+                onClick = onAddNewComic,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(40.dp)

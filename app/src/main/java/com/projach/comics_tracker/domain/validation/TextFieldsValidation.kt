@@ -4,7 +4,9 @@ const val USERNAME_MIN_LENGTH = 4
 const val USERNAME_MAX_LENGTH = 14
 const val PASSWORD_MIN_LENGTH = 8
 
-private val EMAIL_REGEX = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$")
+private val EMAIL_REGEX =
+    Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$")
+
 private fun String.hasWhitespace() = any { it.isWhitespace() }
 
 fun validateEmail(input: String): EmailValidationError? = when {
@@ -27,4 +29,30 @@ fun validatePassword(input: String): PasswordValidationError? = when {
     input.hasWhitespace() -> PasswordValidationError.Common(CommonValidationError.ContainsWhitespaces)
     input.length < PASSWORD_MIN_LENGTH -> PasswordValidationError.TooShort
     else -> null
+}
+
+fun validateComicName(input: String): ComicNameValidationError? = when {
+    input.isBlank() -> ComicNameValidationError.Common(CommonValidationError.Blank)
+    else -> null
+}
+
+fun validateComicPrice(input: String?): ComicPriceValidationError? = input?.let {
+    when {
+        input.isEmpty() -> null
+        input.toDoubleOrNull() == null -> ComicPriceValidationError.IsNotFloat
+        else -> null
+    }
+}
+
+fun validateComicWriter(input: String): ComicWriterValidationError? = when {
+    input.isBlank() -> ComicWriterValidationError.Common(CommonValidationError.Blank)
+    else -> null
+}
+
+fun validateComicIssue(input: String?): ComicIssueValidationError? = input?.let {
+    when {
+        input.isEmpty() -> null
+        input.toIntOrNull() == null -> ComicIssueValidationError.IsNotInt
+        else -> null
+    }
 }

@@ -1,6 +1,7 @@
 package com.projach.comics_tracker.domain.dataResult
 
-data class Conflict(val message: String) : RegisterUserDataError, VerifyOtpDataError
+data class Conflict(val message: String) : RegisterUserDataError, VerifyOtpDataError,
+    AddComicDataError
 data class TooManyRequests(val retryAfterRemainingSeconds: Int?) : RegisterUserDataError,
     RefreshOtpCodeDataError
 

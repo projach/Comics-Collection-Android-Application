@@ -1,10 +1,13 @@
 package com.projach.comics_tracker.data.source.remote.apis
 
+import com.projach.comics_tracker.data.model.AddComicRequestDto
 import com.projach.comics_tracker.data.model.ComicResponseDto
 import com.projach.comics_tracker.domain.COMICS
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -18,5 +21,10 @@ interface ComicsApi {
     @DELETE("$COMICS/{id}")
     suspend fun deleteComic(
         @Path("id") id: Int
+    ): Response<Unit>
+
+    @POST(COMICS)
+    suspend fun addComic(
+        @Body comic: AddComicRequestDto
     ): Response<Unit>
 }

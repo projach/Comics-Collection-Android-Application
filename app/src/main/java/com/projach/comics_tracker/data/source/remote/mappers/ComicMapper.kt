@@ -18,7 +18,7 @@ fun ComicResponseDto.toModel() = ComicModel(
     acquiredDate = acquiredDate?.let { LocalDate.parse(it).toDisplay() },
     cover = cover,
     comicShop = comicShop,
-    price = "$$price"
+    price = price?.let { "$$it" }
 )
 
 fun LocalDate.toDisplay(): String = format(displayFormatter)

@@ -61,7 +61,6 @@ dependencies {
 
     //api
     implementation(libs.retrofit)
-    implementation(libs.converter.gson)
 
     //di
     implementation(libs.androidx.hilt.navigation.compose)
@@ -70,6 +69,8 @@ dependencies {
 
     //json serialization
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.datetime)
+    implementation(libs.converter.kotlinx.serialization)
 
     //http interceptor
     implementation(libs.logging.interceptor)

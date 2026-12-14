@@ -31,7 +31,7 @@ import com.projach.comics_tracker.domain.validation.PasswordValidationError
 import com.projach.comics_tracker.domain.validation.UsernameValidationError
 import com.projach.comics_tracker.ui.composables.Loader
 import com.projach.comics_tracker.ui.composables.UserForm
-import com.projach.comics_tracker.ui.composables.models.ComicsTestFieldUiModel
+import com.projach.comics_tracker.ui.composables.models.ComicsTextFieldUiModel
 import com.projach.comics_tracker.ui.composables.models.FieldType
 import com.projach.comics_tracker.ui.theme.Typography
 import com.projach.comics_tracker.ui.validation.toStringRes
@@ -97,7 +97,7 @@ fun Content(
 
             UserForm(
                 listOf(
-                    ComicsTestFieldUiModel(
+                    ComicsTextFieldUiModel(
                         text = usernameText,
                         label = stringResource(R.string.register_user_username),
                         hint = stringResource(R.string.register_user_username_hint),
@@ -105,7 +105,7 @@ fun Content(
                         onValueChanged = onUsernameChanged,
                         fieldType = FieldType.Text
                     ),
-                    ComicsTestFieldUiModel(
+                    ComicsTextFieldUiModel(
                         text = emailText,
                         label = stringResource(R.string.register_user_email),
                         hint = stringResource(R.string.register_user_email_hint),
@@ -113,7 +113,7 @@ fun Content(
                         onValueChanged = onEmailChanged,
                         fieldType = FieldType.Email
                     ),
-                    ComicsTestFieldUiModel(
+                    ComicsTextFieldUiModel(
                         text = passwordText,
                         label = stringResource(R.string.register_user_password),
                         hint = stringResource(R.string.register_user_password_hint),

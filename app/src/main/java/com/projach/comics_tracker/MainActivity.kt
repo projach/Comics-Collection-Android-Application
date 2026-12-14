@@ -25,7 +25,9 @@ import com.projach.comics_tracker.core.Logger
 import com.projach.comics_tracker.ui.navigation.NavigationAction
 import com.projach.comics_tracker.ui.navigation.Screen
 import com.projach.comics_tracker.ui.navigation.navigate
+import com.projach.comics_tracker.ui.screens.addComic.AddComicEffect
 import com.projach.comics_tracker.ui.screens.addComic.AddComicScreen
+import com.projach.comics_tracker.ui.screens.addComic.AddComicViewModel
 import com.projach.comics_tracker.ui.screens.comicsList.ComicsEffect
 import com.projach.comics_tracker.ui.screens.comicsList.ComicsScreen
 import com.projach.comics_tracker.ui.screens.comicsList.ComicsViewModel
@@ -74,6 +76,7 @@ class MainActivity : ComponentActivity() {
                 ComicsTrackerTheme {
                     Scaffold(
                         modifier = Modifier.fillMaxSize(),
+//                        topBar = TopAppBar(),
                         snackbarHost = { SnackbarHost(snackbarHostState) }
                     ) { innerPadding ->
                         NavHost(
@@ -162,6 +165,7 @@ class MainActivity : ComponentActivity() {
 
                             composable<Screen.ComicsListScreen> {
                                 val viewModel: ComicsViewModel = hiltViewModel()
+
                                 LaunchedEffect(Unit) {
                                     viewModel.effect.collect { effect ->
                                         when (effect) {
@@ -179,11 +183,31 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 }
+
                                 ComicsScreen(viewModel)
                             }
 
                             composable<Screen.AddComicScreen> {
-                                AddComicScreen()
+                                val viewModel: AddComicViewModel = hiltViewModel()
+
+                                LaunchedEffect(Unit) {
+                                    viewModel.effect.collect { effect ->
+                                        when (effect) {
+                                            is AddComicEffect.Navigate -> {
+                                                navigate(navController, effect.navigationAction)
+                                            }
+
+                                            is AddComicEffect.ShowError -> {
+                                                snackbarHostState.showSnackbar(
+                                                    message = effect.message,
+                                                    duration = SnackbarDuration.Short,
+                                                    withDismissAction = true
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                AddComicScreen(viewModel)
                             }
                         }
                     }

@@ -14,11 +14,11 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.projach.comics_tracker.ui.composables.models.ComicsTestFieldUiModel
+import com.projach.comics_tracker.ui.composables.models.ComicsTextFieldUiModel
 
 @Composable
 fun UserForm(
-    fields: List<ComicsTestFieldUiModel>,
+    fields: List<ComicsTextFieldUiModel>,
     onSubmit: () -> Unit,
     error: String? = null
 ) {

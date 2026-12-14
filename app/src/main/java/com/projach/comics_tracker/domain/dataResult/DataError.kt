@@ -5,5 +5,6 @@ sealed interface RegisterUserDataError : DataError
 sealed interface VerifyOtpDataError : DataError
 sealed interface RefreshOtpCodeDataError : DataError
 sealed interface LoginUserDataError : DataError
+sealed interface AddComicDataError : DataError
 sealed interface CommonDataError : RegisterUserDataError, VerifyOtpDataError,
-    RefreshOtpCodeDataError, LoginUserDataError
+    RefreshOtpCodeDataError, LoginUserDataError, AddComicDataError

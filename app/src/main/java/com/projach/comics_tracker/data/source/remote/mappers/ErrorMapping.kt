@@ -6,6 +6,7 @@ import com.projach.comics_tracker.domain.dataResult.DataResult
 import com.projach.comics_tracker.domain.dataResult.NetworkUserDataError
 import com.projach.comics_tracker.domain.dataResult.ServerUserDataError
 import okhttp3.Headers
+import okhttp3.ResponseBody
 import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -14,7 +15,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 suspend fun <T : Any, E : DataError> safeApiCall(
     commonError: (CommonDataError) -> E,
-    httpError: (code: Int, message: String, headers: Headers) -> E? = { _, _, _ -> null },
+    httpError: (code: Int, message: String, headers: Headers, errorBody: ResponseBody?) -> E? = { _, _, _, _ -> null },
     call: suspend () -> Response<T>
 ): DataResult<T, E> {
     val response = try {
@@ -34,7 +35,7 @@ suspend fun <T : Any, E : DataError> safeApiCall(
         response.isSuccessful && body != null -> DataResult.Success(body)
         response.isSuccessful -> DataResult.Failure(commonError(ServerUserDataError.Unknown(response.code())))
         else -> DataResult.Failure(
-            httpError(response.code(), response.message(), response.headers())
+            httpError(response.code(), response.message(), response.headers(), response.errorBody())
                 ?: commonError(response.code().toServerError())
         )
     }
