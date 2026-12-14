@@ -30,7 +30,7 @@ import com.projach.comics_tracker.domain.validation.PasswordValidationError
 import com.projach.comics_tracker.domain.validation.UsernameValidationError
 import com.projach.comics_tracker.ui.composables.Loader
 import com.projach.comics_tracker.ui.composables.UserForm
-import com.projach.comics_tracker.ui.composables.models.ComicsTestFieldUiModel
+import com.projach.comics_tracker.ui.composables.models.ComicsTextFieldUiModel
 import com.projach.comics_tracker.ui.composables.models.FieldType
 import com.projach.comics_tracker.ui.validation.toStringRes
 
@@ -97,7 +97,7 @@ fun Content(
 
             UserForm(
                 fields = listOf(
-                    ComicsTestFieldUiModel(
+                    ComicsTextFieldUiModel(
                         text = usernameText,
                         label = stringResource(R.string.login_user_username_label),
                         hint = stringResource(R.string.login_user_username_hint),
@@ -105,7 +105,7 @@ fun Content(
                         onValueChanged = onUsernameChanged,
                         fieldType = FieldType.Text
                     ),
-                    ComicsTestFieldUiModel(
+                    ComicsTextFieldUiModel(
                         text = passwordText,
                         label = stringResource(R.string.login_user_password_label),
                         hint = stringResource(R.string.login_user_password_hint),

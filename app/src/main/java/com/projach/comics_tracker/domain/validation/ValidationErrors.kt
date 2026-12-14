@@ -3,6 +3,7 @@ package com.projach.comics_tracker.domain.validation
 sealed interface CommonValidationError {
     object Empty : CommonValidationError
     object ContainsWhitespaces : CommonValidationError
+    object Blank : CommonValidationError
 }
 
 sealed interface EmailValidationError {
@@ -21,4 +22,21 @@ sealed interface UsernameValidationError {
 sealed interface PasswordValidationError {
     data class Common(val error: CommonValidationError) : PasswordValidationError
     object TooShort : PasswordValidationError
+}
+
+sealed interface ComicPriceValidationError {
+    object IsNotFloat : ComicPriceValidationError
+}
+
+sealed interface ComicNameValidationError {
+    data class Common(val error: CommonValidationError) : ComicNameValidationError
+}
+
+sealed interface ComicIssueValidationError {
+    data class Common(val error: CommonValidationError) : ComicIssueValidationError
+    object IsNotInt : ComicIssueValidationError
+}
+
+sealed interface ComicWriterValidationError {
+    data class Common(val error: CommonValidationError) : ComicWriterValidationError
 }

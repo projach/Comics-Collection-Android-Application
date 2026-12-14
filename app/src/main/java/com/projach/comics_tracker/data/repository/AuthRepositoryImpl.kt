@@ -33,7 +33,7 @@ class AuthRepositoryImpl @Inject constructor(
     ): DataResult<Unit, RegisterUserDataError> =
         safeApiCall(
             commonError = { it },
-            httpError = { code, message, headers ->
+            httpError = { code, message, headers, _ ->
                 when (code) {
                     409 -> Conflict(message)
                     429 -> TooManyRequests(headers["Retry-After"]?.toIntOrNull())
@@ -57,7 +57,7 @@ class AuthRepositoryImpl @Inject constructor(
     ): DataResult<UserDto, VerifyOtpDataError> =
         safeApiCall(
             commonError = { it },
-            httpError = { code, message, _ ->
+            httpError = { code, message, _, _ ->
                 when (code) {
                     409 -> Conflict(message)
                     400 -> InvalidOrExpiredCode
@@ -77,7 +77,7 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun refreshOtp(email: String): DataResult<RefreshOtpResponseDto, RefreshOtpCodeDataError> =
         safeApiCall(
             commonError = { it },
-            httpError = { code, _, headers ->
+            httpError = { code, _, headers, _ ->
                 when (code) {
                     404 -> NotFound
                     429 -> TooManyRequests(headers["Retry-After"]?.toIntOrNull())
@@ -99,7 +99,7 @@ class AuthRepositoryImpl @Inject constructor(
     ): DataResult<LoginModel, LoginUserDataError> =
         safeApiCall(
             commonError = { it },
-            httpError = { code, _, _ ->
+            httpError = { code, _, _, _ ->
                 when (code) {
                     401 -> InvalidUsernameOrPassword
                     else -> null
