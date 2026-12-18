@@ -49,17 +49,6 @@ fun LoginUserScreen(viewModel: LoginUserViewModel) {
             Content(
                 uiState = uiState.value,
                 onIntent = viewModel::onIntent
-//                usernameText = uiState.value.username,
-//                onUsernameChanged = { viewModel.onIntent(LoginUserIntent.OnUsernameChanged(it)) },
-//                usernameError = uiState.value.usernameError?.let { stringResource(it) },
-//                passwordText = uiState.value.password,
-//                onPasswordChanged = { viewModel.onIntent(LoginUserIntent.OnPasswordChanged(it)) },
-//                passwordError = uiState.value.passwordError?.let { stringResource(it) },
-//                canSubmit = uiState.value.formIsValid,
-//                isLoading = uiState.value.isLoading,
-//                error = uiState.value.error,
-//                onSubmit = { viewModel.onIntent(LoginUserIntent.OnSubmit) },
-//                onGoToRegister = { viewModel.onIntent(LoginUserIntent.GoToRegister) }
             )
         }
     }
