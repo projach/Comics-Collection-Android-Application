@@ -27,14 +27,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.projach.comics_tracker.R
-import com.projach.comics_tracker.domain.validation.PasswordValidationError
-import com.projach.comics_tracker.domain.validation.UsernameValidationError
 import com.projach.comics_tracker.ui.composables.ComicsScaffold
 import com.projach.comics_tracker.ui.composables.Loader
 import com.projach.comics_tracker.ui.composables.UserForm
 import com.projach.comics_tracker.ui.composables.models.ComicsTextFieldUiModel
 import com.projach.comics_tracker.ui.composables.models.FieldType
-import com.projach.comics_tracker.ui.validation.toStringRes
 
 @Composable
 fun LoginUserScreen(viewModel: LoginUserViewModel) {
@@ -50,17 +47,19 @@ fun LoginUserScreen(viewModel: LoginUserViewModel) {
     ) { modifier ->
         Box(modifier = modifier) {
             Content(
-                usernameText = uiState.value.username,
-                onUsernameChanged = { viewModel.onIntent(LoginUserIntent.OnUsernameChanged(it)) },
-                usernameError = uiState.value.usernameError,
-                passwordText = uiState.value.password,
-                onPasswordChanged = { viewModel.onIntent(LoginUserIntent.OnPasswordChanged(it)) },
-                passwordError = uiState.value.passwordError,
-                canSubmit = uiState.value.formIsValid,
-                isLoading = uiState.value.isLoading,
-                error = uiState.value.error,
-                onSubmit = { viewModel.onIntent(LoginUserIntent.OnSubmit) },
-                onGoToRegister = { viewModel.onIntent(LoginUserIntent.GoToRegister) }
+                uiState = uiState.value,
+                onIntent = viewModel::onIntent
+//                usernameText = uiState.value.username,
+//                onUsernameChanged = { viewModel.onIntent(LoginUserIntent.OnUsernameChanged(it)) },
+//                usernameError = uiState.value.usernameError?.let { stringResource(it) },
+//                passwordText = uiState.value.password,
+//                onPasswordChanged = { viewModel.onIntent(LoginUserIntent.OnPasswordChanged(it)) },
+//                passwordError = uiState.value.passwordError?.let { stringResource(it) },
+//                canSubmit = uiState.value.formIsValid,
+//                isLoading = uiState.value.isLoading,
+//                error = uiState.value.error,
+//                onSubmit = { viewModel.onIntent(LoginUserIntent.OnSubmit) },
+//                onGoToRegister = { viewModel.onIntent(LoginUserIntent.GoToRegister) }
             )
         }
     }
@@ -69,21 +68,12 @@ fun LoginUserScreen(viewModel: LoginUserViewModel) {
 
 @Composable
 fun Content(
-    usernameText: String,
-    onUsernameChanged: (String) -> Unit,
-    usernameError: UsernameValidationError?,
-    passwordText: String,
-    onPasswordChanged: (String) -> Unit,
-    passwordError: PasswordValidationError?,
-    canSubmit: Boolean,
-    isLoading: Boolean,
-    error: String?,
-    onSubmit: () -> Unit,
-    onGoToRegister: () -> Unit
+    uiState: LoginUserScreenUiModel,
+    onIntent: (LoginUserIntent) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
 
-    Loader(isLoading)
+    Loader(uiState.isLoading)
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val minHeight = maxHeight
@@ -105,24 +95,24 @@ fun Content(
             UserForm(
                 fields = listOf(
                     ComicsTextFieldUiModel(
-                        text = usernameText,
+                        text = uiState.username,
                         label = stringResource(R.string.login_user_username_label),
                         hint = stringResource(R.string.login_user_username_hint),
-                        error = usernameError?.toStringRes()?.let { stringResource(it) },
-                        onValueChanged = onUsernameChanged,
+                        error = uiState.usernameError?.let { stringResource(it) },
+                        onValueChanged = { onIntent(LoginUserIntent.OnUsernameChanged(it)) },
                         fieldType = FieldType.Text
                     ),
                     ComicsTextFieldUiModel(
-                        text = passwordText,
+                        text = uiState.password,
                         label = stringResource(R.string.login_user_password_label),
                         hint = stringResource(R.string.login_user_password_hint),
-                        error = passwordError?.toStringRes()?.let { stringResource(it) },
-                        onValueChanged = onPasswordChanged,
+                        error = uiState.passwordError?.let { stringResource(it) },
+                        onValueChanged = { onIntent(LoginUserIntent.OnPasswordChanged(it)) },
                         fieldType = FieldType.Password
                     )
                 ),
-                onSubmit = onSubmit,
-                error = error
+                onSubmit = { onIntent(LoginUserIntent.OnSubmit) },
+                error = uiState.error
             )
 
             Spacer(Modifier.height(4.dp))
@@ -133,10 +123,10 @@ fun Content(
 
             Button(
                 onClick = {
-                    onSubmit.invoke()
+                    onIntent.invoke(LoginUserIntent.OnSubmit)
                     focusManager.clearFocus()
                 },
-                enabled = canSubmit,
+                enabled = uiState.formIsValid,
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.CenterHorizontally)
@@ -177,7 +167,7 @@ fun Content(
                 Text(stringResource(R.string.login_user_dont_have_account_yet))
                 Spacer(Modifier.width(2.dp))
                 TextButton(
-                    onClick = onGoToRegister,
+                    onClick = { onIntent(LoginUserIntent.GoToRegister) },
                 ) {
                     Text(stringResource(R.string.login_user_create_account))
                 }

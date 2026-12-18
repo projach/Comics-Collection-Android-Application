@@ -18,6 +18,7 @@ import com.projach.comics_tracker.ui.navigation.NavigationAction
 import com.projach.comics_tracker.ui.navigation.Screen
 import com.projach.comics_tracker.ui.screens.login.LoginUserEffect.Navigate
 import com.projach.comics_tracker.ui.screens.login.LoginUserEffect.ShowError
+import com.projach.comics_tracker.ui.validation.toStringRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -67,7 +68,7 @@ class LoginUserViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         password = intent.value,
-                        passwordError = validatePassword(intent.value),
+                        passwordError = validatePassword(intent.value)?.toStringRes(),
                         error = null
                     )
                 }
@@ -77,7 +78,7 @@ class LoginUserViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         username = intent.value,
-                        usernameError = validateUsername(intent.value),
+                        usernameError = validateUsername(intent.value)?.toStringRes(),
                         error = null
                     )
                 }
