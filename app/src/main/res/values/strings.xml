@@ -69,4 +69,5 @@
     <string name="add_comic_select_cover">Select Cover Image</string>
     <string name="add_comic_price_not_float">The price needs to be a float</string>
     <string name="is_blank_error">Field cannot be empty</string>
+    <string name="add_comic_title">Add new comic</string>
 </resources>

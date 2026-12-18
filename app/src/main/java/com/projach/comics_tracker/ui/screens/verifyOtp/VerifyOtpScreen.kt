@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.projach.comics_tracker.R
+import com.projach.comics_tracker.ui.composables.ComicsScaffold
 import com.projach.comics_tracker.ui.composables.ExitDialog
 import com.projach.comics_tracker.ui.composables.Loader
 import com.projach.comics_tracker.ui.composables.OtpInput
@@ -42,23 +43,38 @@ fun OtpScreen(viewModel: OtpViewModel) {
         viewModel.onIntent(OtpIntent.ShowExitDialogue(show = true))
     }
 
-    Content(
-        otpCode = uiState.value.code,
-        timer = { (remainingMs.value / 1000L).toString() },
-        showTimer = uiState.value.showTimer,
-        canRefresh = uiState.value.canRefreshCode,
-        showExitDialog = uiState.value.showExitDialog,
-        error = uiState.value.error,
-        isLoading = uiState.value.isLoading,
-        isSuccess = uiState.value.isSuccess,
-        onSubmit = { viewModel.onIntent(OtpIntent.SubmitCode) },
-        onRefresh = { viewModel.onIntent(OtpIntent.RefreshCode) },
-        onBackPress = { viewModel.onIntent(OtpIntent.GoBack) },
-        onOtpCodeChanged = { viewModel.onIntent(OtpIntent.OtpCodeChanged(it)) },
-        onExitPress = { viewModel.onIntent(OtpIntent.GoBack) },
-        onStayPress = { viewModel.onIntent(OtpIntent.ShowExitDialogue(show = false)) },
-        onFinish = { viewModel.onFinish() }
-    )
+    ComicsScaffold(
+        title = {
+            if (!uiState.value.isSuccess) {
+                Text(
+                    stringResource(R.string.otp_verify_account),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
+        }
+    ) { modifier ->
+        Box(
+            modifier = modifier
+        ) {
+            Content(
+                otpCode = uiState.value.code,
+                timer = { (remainingMs.value / 1000L).toString() },
+                showTimer = uiState.value.showTimer,
+                canRefresh = uiState.value.canRefreshCode,
+                showExitDialog = uiState.value.showExitDialog,
+                error = uiState.value.error,
+                isLoading = uiState.value.isLoading,
+                isSuccess = uiState.value.isSuccess,
+                onSubmit = { viewModel.onIntent(OtpIntent.SubmitCode) },
+                onRefresh = { viewModel.onIntent(OtpIntent.RefreshCode) },
+                onBackPress = { viewModel.onIntent(OtpIntent.GoBack) },
+                onOtpCodeChanged = { viewModel.onIntent(OtpIntent.OtpCodeChanged(it)) },
+                onExitPress = { viewModel.onIntent(OtpIntent.GoBack) },
+                onStayPress = { viewModel.onIntent(OtpIntent.ShowExitDialogue(show = false)) },
+                onFinish = { viewModel.onFinish() }
+            )
+        }
+    }
 }
 
 @Composable
@@ -123,10 +139,7 @@ fun Content(
 
                 Spacer(Modifier.height(30.dp))
 
-                Text(
-                    stringResource(R.string.otp_verify_account),
-                    style = MaterialTheme.typography.titleLarge
-                )
+
 
                 Spacer(Modifier.height(14.dp))
 

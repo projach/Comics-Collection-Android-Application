@@ -49,6 +49,7 @@ sealed interface AddComicIntent {
     object OnAcquiredDateClick : AddComicIntent
     data class OnDatePicked(val value: Long, val type: DatePickedType) : AddComicIntent
     object OnDismissCalendar : AddComicIntent
+    object OnGoBack : AddComicIntent
     object Submit : AddComicIntent
 }
 
@@ -174,6 +175,11 @@ class AddComicViewModel @Inject constructor(
                 it.copy(showCalendar = null)
             }
 
+            AddComicIntent.OnGoBack -> {
+                viewModelScope.launch {
+                    _effect.send(AddComicEffect.Navigate(NavigationAction.PopBackStack))
+                }
+            }
         }
     }
 

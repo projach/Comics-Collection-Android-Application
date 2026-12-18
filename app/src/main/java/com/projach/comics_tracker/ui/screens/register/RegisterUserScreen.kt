@@ -1,5 +1,6 @@
 package com.projach.comics_tracker.ui.screens.register
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import com.projach.comics_tracker.R
 import com.projach.comics_tracker.domain.validation.EmailValidationError
 import com.projach.comics_tracker.domain.validation.PasswordValidationError
 import com.projach.comics_tracker.domain.validation.UsernameValidationError
+import com.projach.comics_tracker.ui.composables.ComicsScaffold
 import com.projach.comics_tracker.ui.composables.Loader
 import com.projach.comics_tracker.ui.composables.UserForm
 import com.projach.comics_tracker.ui.composables.models.ComicsTextFieldUiModel
@@ -40,21 +42,32 @@ import com.projach.comics_tracker.ui.validation.toStringRes
 fun RegisterUserScreen(viewModel: RegisterUserViewModel) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()
 
-    Content(
-        emailText = uiState.value.email,
-        onEmailChanged = { viewModel.onIntent(RegisterUserIntent.EmailChanged(it)) },
-        emailError = uiState.value.emailError,
-        usernameText = uiState.value.username,
-        onUsernameChanged = { viewModel.onIntent(RegisterUserIntent.UsernameChanged(it)) },
-        usernameError = uiState.value.usernameError,
-        passwordText = uiState.value.password,
-        onPasswordChanged = { viewModel.onIntent(RegisterUserIntent.PasswordChanged(it)) },
-        passwordError = uiState.value.passwordError,
-        canSubmit = uiState.value.formIsValid,
-        isLoading = uiState.value.isLoading,
-        onSubmit = { viewModel.onIntent(intent = RegisterUserIntent.Submit) },
-        onGoToLogin = { viewModel.onIntent(intent = RegisterUserIntent.NavigateToLogin) }
-    )
+    ComicsScaffold(
+        title = {
+            Text(
+                text = stringResource(R.string.register_user_create_account_label),
+                style = Typography.titleLarge
+            )
+        }
+    ) { modifier ->
+        Box(modifier = modifier) {
+            Content(
+                emailText = uiState.value.email,
+                onEmailChanged = { viewModel.onIntent(RegisterUserIntent.EmailChanged(it)) },
+                emailError = uiState.value.emailError,
+                usernameText = uiState.value.username,
+                onUsernameChanged = { viewModel.onIntent(RegisterUserIntent.UsernameChanged(it)) },
+                usernameError = uiState.value.usernameError,
+                passwordText = uiState.value.password,
+                onPasswordChanged = { viewModel.onIntent(RegisterUserIntent.PasswordChanged(it)) },
+                passwordError = uiState.value.passwordError,
+                canSubmit = uiState.value.formIsValid,
+                isLoading = uiState.value.isLoading,
+                onSubmit = { viewModel.onIntent(intent = RegisterUserIntent.Submit) },
+                onGoToLogin = { viewModel.onIntent(intent = RegisterUserIntent.NavigateToLogin) }
+            )
+        }
+    }
 }
 
 @Composable
@@ -88,13 +101,6 @@ fun Content(
                 .padding(horizontal = 12.dp, vertical = 20.dp)
                 .heightIn(min = minHeight - 40.dp)
         ) {
-            Text(
-                text = stringResource(R.string.register_user_create_account_label),
-                style = Typography.titleLarge
-            )
-
-            Spacer(Modifier.height(24.dp))
-
             UserForm(
                 listOf(
                     ComicsTextFieldUiModel(

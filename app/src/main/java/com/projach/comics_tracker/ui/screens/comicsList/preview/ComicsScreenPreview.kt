@@ -17,7 +17,6 @@ fun ComicsScreenPreview() {
         isLoading = false,
         onDeleteComic = {},
         onComicClick = {},
-        onLogoutClick = {},
         onAddNewComic = {}
     )
 }

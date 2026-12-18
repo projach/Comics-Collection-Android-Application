@@ -10,7 +10,7 @@ data class UserDto(val username: String, val email: String)
 
 @Serializable
 data class RefreshOtpResponseDto(
-    @SerialName("Retry-After") val retryAfterSeconds: Int
+    @SerialName("cooldown_seconds") val retryAfterSeconds: Int
 )
 
 @Serializable

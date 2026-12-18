@@ -102,7 +102,7 @@ class RegisterUserViewModel @Inject constructor(
                 ).onSuccess {
                     Logger.d(
                         "RegisterUserViewModel",
-                        "Successful register navigating to login screen"
+                        "Successful register navigating to otp screen"
                     )
                     _effect.send(
                         RegisterEffect.Navigate(

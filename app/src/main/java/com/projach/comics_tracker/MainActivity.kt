@@ -5,16 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,6 +18,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.projach.comics_tracker.core.Logger
+import com.projach.comics_tracker.ui.composables.LocalSnackbarHostState
 import com.projach.comics_tracker.ui.navigation.NavigationAction
 import com.projach.comics_tracker.ui.navigation.Screen
 import com.projach.comics_tracker.ui.navigation.navigate
@@ -74,15 +71,10 @@ class MainActivity : ComponentActivity() {
                 val snackbarHostState = remember { SnackbarHostState() }
 
                 ComicsTrackerTheme {
-                    Scaffold(
-                        modifier = Modifier.fillMaxSize(),
-//                        topBar = TopAppBar(),
-                        snackbarHost = { SnackbarHost(snackbarHostState) }
-                    ) { innerPadding ->
+                    CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
                         NavHost(
                             navController = navController,
-                            startDestination = destination,
-                            modifier = Modifier.padding(innerPadding)
+                            startDestination = destination
                         ) {
                             composable<Screen.RegisterUserScreen> {
                                 val viewModel: RegisterUserViewModel = hiltViewModel()
