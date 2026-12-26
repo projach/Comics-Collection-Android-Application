@@ -10,7 +10,7 @@ data class LoginUserScreenUiModel(
     val password: String = "",
     @StringRes val passwordError: Int? = null,
     val isLoading: Boolean = false,
-    val error: String? = null
+    @StringRes val error: Int? = null
 ) {
     val formIsValid: Boolean
         get() = validateUsername(username) == null &&

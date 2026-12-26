@@ -40,7 +40,7 @@ fun OtpScreen(viewModel: OtpViewModel) {
     val remainingMs = viewModel.remainingMs.collectAsStateWithLifecycle()
 
     BackHandler(enabled = true) {
-        viewModel.onIntent(OtpIntent.ShowExitDialogue(show = true))
+        viewModel.onIntent(VerifyOtpIntent.OnShowExitDialogue(show = true))
     }
 
     ComicsScaffold(
@@ -57,20 +57,9 @@ fun OtpScreen(viewModel: OtpViewModel) {
             modifier = modifier
         ) {
             Content(
-                otpCode = uiState.value.code,
+                uiState = uiState.value,
+                onIntent = viewModel::onIntent,
                 timer = { (remainingMs.value / 1000L).toString() },
-                showTimer = uiState.value.showTimer,
-                canRefresh = uiState.value.canRefreshCode,
-                showExitDialog = uiState.value.showExitDialog,
-                error = uiState.value.error,
-                isLoading = uiState.value.isLoading,
-                isSuccess = uiState.value.isSuccess,
-                onSubmit = { viewModel.onIntent(OtpIntent.SubmitCode) },
-                onRefresh = { viewModel.onIntent(OtpIntent.RefreshCode) },
-                onBackPress = { viewModel.onIntent(OtpIntent.GoBack) },
-                onOtpCodeChanged = { viewModel.onIntent(OtpIntent.OtpCodeChanged(it)) },
-                onExitPress = { viewModel.onIntent(OtpIntent.GoBack) },
-                onStayPress = { viewModel.onIntent(OtpIntent.ShowExitDialogue(show = false)) },
                 onFinish = { viewModel.onFinish() }
             )
         }
@@ -79,35 +68,24 @@ fun OtpScreen(viewModel: OtpViewModel) {
 
 @Composable
 fun Content(
-    otpCode: String,
+    uiState: VerifyOtpUiModel,
+    onIntent: (VerifyOtpIntent) -> Unit,
     timer: () -> String,
-    showTimer: Boolean,
-    canRefresh: Boolean,
-    showExitDialog: Boolean,
-    error: String?,
-    isLoading: Boolean,
-    isSuccess: Boolean,
-    onSubmit: () -> Unit,
-    onRefresh: () -> Unit,
-    onBackPress: () -> Unit,
-    onOtpCodeChanged: (String) -> Unit,
-    onExitPress: () -> Unit,
-    onStayPress: () -> Unit,
     onFinish: () -> Unit
 ) {
-    if (showExitDialog) {
+    if (uiState.showExitDialog) {
         ExitDialog(
             description = stringResource(R.string.otp_exit_dialog_description),
             exitText = stringResource(R.string.otp_exit_dialog_exit),
             stayText = stringResource(R.string.otp_exit_dialog_stay),
-            onExitPress = onExitPress,
-            onStayPress = onStayPress
+            onExitPress = { onIntent(VerifyOtpIntent.OnGoBack) },
+            onStayPress = { onIntent(VerifyOtpIntent.OnShowExitDialogue(false)) }
         )
     }
 
-    Loader(isLoading)
+    Loader(uiState.isLoading)
 
-    if (isSuccess) {
+    if (uiState.isSuccess) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             SuccessCheckAnimation {
                 onFinish.invoke()
@@ -133,7 +111,7 @@ fun Content(
                     contentDescription = "Back arrow",
                     modifier = Modifier
                         .align(Alignment.Start)
-                        .clickable(onClick = onBackPress),
+                        .clickable(onClick = { onIntent(VerifyOtpIntent.OnGoBack) }),
                     tint = MaterialTheme.colorScheme.onBackground
                 )
 
@@ -152,25 +130,24 @@ fun Content(
 
                 OtpInput(
                     modifier = Modifier.fillMaxWidth(),
-                    otpCode = otpCode,
-                    onOtpCodeChange = onOtpCodeChanged,
-                    onOtpComplete = onSubmit,
-                    error = error
+                    otpCode = uiState.code,
+                    onOtpCodeChange = { onIntent(VerifyOtpIntent.OnOtpCodeChanged(it)) },
+                    onOtpComplete = { onIntent(VerifyOtpIntent.OnSubmitCode) },
+                    error = uiState.error?.let { stringResource(it) }
                 )
 
                 Spacer(Modifier.height(25.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (showTimer) {
+                    if (uiState.showTimer) {
                         Text(
                             "${stringResource(R.string.otp_resend_code_in)} ${timer.invoke()}",
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
                         TextButton(
-                            onClick = onRefresh,
-                            modifier = Modifier.clickable(onClick = onRefresh),
-                            enabled = canRefresh
+                            onClick = { onIntent(VerifyOtpIntent.OnRefreshCode) },
+                            enabled = uiState.canRefreshCode
                         ) {
                             Text(
                                 stringResource(R.string.otp_resend_code),
@@ -183,7 +160,7 @@ fun Content(
                 Spacer(Modifier.weight(1f))
 
                 Button(
-                    onClick = onSubmit,
+                    onClick = { onIntent(VerifyOtpIntent.OnSubmitCode) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.otp_continue))

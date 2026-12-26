@@ -255,7 +255,7 @@ private fun AddComicFormList(
 
         Button(
             onClick = {
-                onIntent(AddComicIntent.Submit)
+                onIntent(AddComicIntent.OnSubmit)
                 focusManager.clearFocus()
             },
             enabled = uiState.formIsValid,

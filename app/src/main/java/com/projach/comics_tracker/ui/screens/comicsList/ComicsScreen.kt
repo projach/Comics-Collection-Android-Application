@@ -64,14 +64,14 @@ fun ComicsScreen(viewModel: ComicsViewModel) {
             )
         },
         actions = {
-            IconButton(onClick = { viewModel.onIntent(ComicsIntent.Logout) }) {
+            IconButton(onClick = { viewModel.onIntent(ComicsIntent.OnLogout) }) {
                 Icon(painterResource(R.drawable.logout_24px), contentDescription = null)
             }
         },
         floatingActionButton = {
             if (comics.itemCount != 0) {
                 FloatingActionButton(
-                    onClick = { viewModel.onIntent(ComicsIntent.AddNewComic) },
+                    onClick = { viewModel.onIntent(ComicsIntent.OnAddNewComic) },
                     modifier = Modifier
                         .padding(40.dp)
                 ) {
@@ -86,16 +86,16 @@ fun ComicsScreen(viewModel: ComicsViewModel) {
                 isLoading = uiState.value.isLoading,
                 onDeleteComic = {
                     viewModel.onIntent(
-                        ComicsIntent.DeleteComic(
+                        ComicsIntent.OnDeleteComic(
                             id = it,
                             onDelete = { comics.refresh() })
                     )
                 },
                 onComicClick = {
-                    viewModel.onIntent(ComicsIntent.ComicClick(it))
+                    viewModel.onIntent(ComicsIntent.OnComicClick(it))
                 },
                 onAddNewComic = {
-                    viewModel.onIntent(ComicsIntent.AddNewComic)
+                    viewModel.onIntent(ComicsIntent.OnAddNewComic)
                 }
             )
         }

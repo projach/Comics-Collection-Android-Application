@@ -84,7 +84,7 @@ class MainActivity : ComponentActivity() {
                                             is RegisterEffect.ShowError -> {
                                                 Logger.d("MainActivity", "Showing error")
                                                 snackbarHostState.showSnackbar(
-                                                    message = effect.message,
+                                                    message = getString(effect.message),
                                                     duration = SnackbarDuration.Short,
                                                     withDismissAction = true
                                                 )
@@ -115,7 +115,7 @@ class MainActivity : ComponentActivity() {
                                             is VerifyOtpEffect.ShowError -> {
                                                 Logger.d("MainActivity", "Showing error")
                                                 snackbarHostState.showSnackbar(
-                                                    message = effect.message,
+                                                    message = getString(effect.message),
                                                     duration = SnackbarDuration.Short,
                                                     withDismissAction = true
                                                 )
@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
                                             is LoginUserEffect.ShowError -> {
                                                 Logger.d("MainActivity", "Showing error")
                                                 snackbarHostState.showSnackbar(
-                                                    message = effect.message,
+                                                    message = getString(effect.message),
                                                     duration = SnackbarDuration.Short,
                                                     withDismissAction = true
                                                 )
@@ -191,7 +191,7 @@ class MainActivity : ComponentActivity() {
 
                                             is AddComicEffect.ShowError -> {
                                                 snackbarHostState.showSnackbar(
-                                                    message = effect.message,
+                                                    message = getString(effect.message),
                                                     duration = SnackbarDuration.Short,
                                                     withDismissAction = true
                                                 )

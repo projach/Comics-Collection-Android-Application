@@ -101,7 +101,7 @@ fun Content(
                     )
                 ),
                 onSubmit = { onIntent(LoginUserIntent.OnSubmit) },
-                error = uiState.error
+                error = uiState.error?.let { stringResource(it) }
             )
 
             Spacer(Modifier.height(4.dp))
@@ -156,7 +156,7 @@ fun Content(
                 Text(stringResource(R.string.login_user_dont_have_account_yet))
                 Spacer(Modifier.width(2.dp))
                 TextButton(
-                    onClick = { onIntent(LoginUserIntent.GoToRegister) },
+                    onClick = { onIntent(LoginUserIntent.OnGoToRegister) },
                 ) {
                     Text(stringResource(R.string.login_user_create_account))
                 }

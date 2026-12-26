@@ -58,5 +58,4 @@ fun ComicWriterValidationError.toStringRes(): Int? = when (this) {
 @StringRes
 fun ComicPriceValidationError.toStringRes(): Int? = when (this) {
     ComicPriceValidationError.IsNotFloat -> R.string.add_comic_price_not_float
-    else -> null
 }

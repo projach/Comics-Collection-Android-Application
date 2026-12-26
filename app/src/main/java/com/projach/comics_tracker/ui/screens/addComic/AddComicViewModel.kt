@@ -1,12 +1,13 @@
 package com.projach.comics_tracker.ui.screens.addComic
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.projach.comics_tracker.R
 import com.projach.comics_tracker.core.Logger
 import com.projach.comics_tracker.data.session.SessionManager
+import com.projach.comics_tracker.domain.dataResult.CommonDataError
 import com.projach.comics_tracker.domain.dataResult.Conflict
-import com.projach.comics_tracker.domain.dataResult.NetworkUserDataError
-import com.projach.comics_tracker.domain.dataResult.ServerUserDataError
 import com.projach.comics_tracker.domain.dataResult.onError
 import com.projach.comics_tracker.domain.dataResult.onSuccess
 import com.projach.comics_tracker.domain.helpers.toNullIfBlank
@@ -15,6 +16,7 @@ import com.projach.comics_tracker.domain.validation.validateComicIssue
 import com.projach.comics_tracker.domain.validation.validateComicName
 import com.projach.comics_tracker.domain.validation.validateComicPrice
 import com.projach.comics_tracker.domain.validation.validateComicWriter
+import com.projach.comics_tracker.ui.error.toStringRes
 import com.projach.comics_tracker.ui.navigation.NavigationAction
 import com.projach.comics_tracker.ui.navigation.Screen
 import com.projach.comics_tracker.ui.validation.toStringRes
@@ -50,12 +52,12 @@ sealed interface AddComicIntent {
     data class OnDatePicked(val value: Long, val type: DatePickedType) : AddComicIntent
     object OnDismissCalendar : AddComicIntent
     object OnGoBack : AddComicIntent
-    object Submit : AddComicIntent
+    object OnSubmit : AddComicIntent
 }
 
 sealed interface AddComicEffect {
     data class Navigate(val navigationAction: NavigationAction) : AddComicEffect
-    data class ShowError(val message: String) : AddComicEffect
+    data class ShowError(@StringRes val message: Int) : AddComicEffect
 }
 
 @HiltViewModel
@@ -71,7 +73,7 @@ class AddComicViewModel @Inject constructor(
 
     fun onIntent(intent: AddComicIntent) {
         when (intent) {
-            AddComicIntent.Submit -> submit()
+            AddComicIntent.OnSubmit -> submit()
 
             is AddComicIntent.OnComicNameChange -> {
                 _uiState.update {
@@ -215,16 +217,14 @@ class AddComicViewModel @Inject constructor(
                     it.copy(isLoading = false)
                 }
                 when (error) {
-                    NetworkUserDataError.NoInternet,
-                    NetworkUserDataError.Timeout,
-                    ServerUserDataError.Internal,
-                    ServerUserDataError.Unavailable,
-                    is ServerUserDataError.Unknown -> {
-                        _effect.send(AddComicEffect.ShowError("There was an error please try again"))
-                    }
+                    is CommonDataError -> _effect.send(AddComicEffect.ShowError(error.toStringRes()))
 
                     is Conflict -> {
-                        _effect.send(AddComicEffect.ShowError(error.message))
+                        Logger.d(
+                            "ADD_COMICS_VIEWMODEL",
+                            "We got error message for conflict: ${error.message}"
+                        )
+                        _effect.send(AddComicEffect.ShowError(R.string.add_comic_conflict_error))
                     }
                 }
 
