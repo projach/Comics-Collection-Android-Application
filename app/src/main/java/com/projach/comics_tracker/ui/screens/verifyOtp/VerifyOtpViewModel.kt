@@ -1,20 +1,21 @@
 package com.projach.comics_tracker.ui.screens.verifyOtp
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.projach.comics_tracker.core.Logger
+import com.projach.comics_tracker.R
 import com.projach.comics_tracker.domain.OTP_TIMER_MS
+import com.projach.comics_tracker.domain.dataResult.CommonDataError
 import com.projach.comics_tracker.domain.dataResult.Conflict
 import com.projach.comics_tracker.domain.dataResult.InvalidOrExpiredCode
-import com.projach.comics_tracker.domain.dataResult.NetworkUserDataError
 import com.projach.comics_tracker.domain.dataResult.NotFound
-import com.projach.comics_tracker.domain.dataResult.ServerUserDataError
 import com.projach.comics_tracker.domain.dataResult.TooManyRequests
 import com.projach.comics_tracker.domain.dataResult.onError
 import com.projach.comics_tracker.domain.dataResult.onSuccess
 import com.projach.comics_tracker.domain.repository.AuthRepository
+import com.projach.comics_tracker.ui.error.toStringRes
 import com.projach.comics_tracker.ui.navigation.NavigationAction
 import com.projach.comics_tracker.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,17 +28,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-sealed interface OtpIntent {
-    data class OtpCodeChanged(val code: String) : OtpIntent
-    object RefreshCode : OtpIntent
-    object SubmitCode : OtpIntent
-    object GoBack : OtpIntent
-    data class ShowExitDialogue(val show: Boolean) : OtpIntent
+sealed interface VerifyOtpIntent {
+    data class OnOtpCodeChanged(val code: String) : VerifyOtpIntent
+    object OnRefreshCode : VerifyOtpIntent
+    object OnSubmitCode : VerifyOtpIntent
+    object OnGoBack : VerifyOtpIntent
+    data class OnShowExitDialogue(val show: Boolean) : VerifyOtpIntent
 }
 
 sealed interface VerifyOtpEffect {
     data class Navigate(val navigationAction: NavigationAction) : VerifyOtpEffect
-    data class ShowError(val message: String) : VerifyOtpEffect
+    data class ShowError(@StringRes val message: Int) : VerifyOtpEffect
 }
 
 @HiltViewModel
@@ -69,18 +70,18 @@ class OtpViewModel @Inject constructor(
         startTimer()
     }
 
-    fun onIntent(intent: OtpIntent) {
+    fun onIntent(intent: VerifyOtpIntent) {
         when (intent) {
-            is OtpIntent.OtpCodeChanged -> {
+            is VerifyOtpIntent.OnOtpCodeChanged -> {
                 _uiState.update {
                     it.copy(code = intent.code, error = null)
                 }
             }
 
-            OtpIntent.RefreshCode -> refreshCode()
+            VerifyOtpIntent.OnRefreshCode -> refreshCode()
 
-            OtpIntent.SubmitCode -> submitCode()
-            OtpIntent.GoBack -> {
+            VerifyOtpIntent.OnSubmitCode -> submitCode()
+            VerifyOtpIntent.OnGoBack -> {
                 viewModelScope.launch {
                     _effect.send(
                         VerifyOtpEffect.Navigate(
@@ -92,7 +93,7 @@ class OtpViewModel @Inject constructor(
                 }
             }
 
-            is OtpIntent.ShowExitDialogue -> {
+            is VerifyOtpIntent.OnShowExitDialogue -> {
                 _uiState.update {
                     it.copy(showExitDialog = intent.show)
                 }
@@ -106,23 +107,10 @@ class OtpViewModel @Inject constructor(
                 startTimer()
             }.onError { error ->
                 when (error) {
-                    NetworkUserDataError.NoInternet,
-                    NetworkUserDataError.Timeout,
-                    ServerUserDataError.Unavailable,
-                    ServerUserDataError.Internal -> {
-                        _effect.send(VerifyOtpEffect.ShowError("There was a network error please try again"))
-                    }
-
-                    is ServerUserDataError.Unknown -> {
-                        Logger.e(
-                            "VERIFY_OTP_VIEWMODEL",
-                            "we got unknown error with code: ${error.code}"
-                        )
-                        _effect.send(VerifyOtpEffect.ShowError("There was a network error please try again"))
-                    }
+                    is CommonDataError -> _effect.send(VerifyOtpEffect.ShowError(error.toStringRes()))
 
                     NotFound -> {
-                        _effect.send(VerifyOtpEffect.ShowError("Otp code is expired please register again"))
+                        _effect.send(VerifyOtpEffect.ShowError(R.string.otp_expired_error))
                         _effect.send(
                             VerifyOtpEffect.Navigate(
                                 NavigationAction.NavigateToAndClearBackStack(
@@ -134,7 +122,7 @@ class OtpViewModel @Inject constructor(
 
                     is TooManyRequests -> {
                         //should not happen this is in case timer calculator is off by some seconds and the user is so fast to press resend code
-                        _effect.send(VerifyOtpEffect.ShowError("Please try again"))
+                        _effect.send(VerifyOtpEffect.ShowError(R.string.network_error_too_many_requests))
                     }
                 }
             }
@@ -158,23 +146,10 @@ class OtpViewModel @Inject constructor(
                     it.copy(code = "", isLoading = false)
                 }
                 when (error) {
-                    NetworkUserDataError.NoInternet,
-                    NetworkUserDataError.Timeout,
-                    ServerUserDataError.Unavailable,
-                    ServerUserDataError.Internal -> {
-                        _effect.send(VerifyOtpEffect.ShowError("There was a network error please try again"))
-                    }
-
-                    is ServerUserDataError.Unknown -> {
-                        Logger.e(
-                            "VERIFY_OTP_VIEWMODEL",
-                            "we got unknown error with code: ${error.code}"
-                        )
-                        _effect.send(VerifyOtpEffect.ShowError("There was a network error please try again"))
-                    }
+                    is CommonDataError -> _effect.send(VerifyOtpEffect.ShowError(error.toStringRes()))
 
                     is Conflict -> {
-                        _effect.send(VerifyOtpEffect.ShowError("User with these credentials already exists"))
+                        _effect.send(VerifyOtpEffect.ShowError(R.string.otp_conflict_error))
                         _effect.send(
                             VerifyOtpEffect.Navigate(
                                 NavigationAction.NavigateToAndClearBackStack(
@@ -186,7 +161,7 @@ class OtpViewModel @Inject constructor(
 
                     InvalidOrExpiredCode -> {
                         _uiState.update {
-                            it.copy(error = "Invalid or expired code")
+                            it.copy(error = R.string.otp_expired_or_invalid)
                         }
                     }
                 }

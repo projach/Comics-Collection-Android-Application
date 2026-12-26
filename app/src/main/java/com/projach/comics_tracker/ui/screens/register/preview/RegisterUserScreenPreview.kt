@@ -3,23 +3,21 @@ package com.projach.comics_tracker.ui.screens.register.preview
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.projach.comics_tracker.ui.screens.register.Content
+import com.projach.comics_tracker.ui.screens.register.RegisterUserUiModel
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 fun RegisterUserScreenPreview(){
     Content(
-        emailText = "",
-        onEmailChanged = { },
-        emailError = null,
-        usernameText = "",
-        onUsernameChanged = { },
-        usernameError = null,
-        passwordText = "",
-        onPasswordChanged = { },
-        passwordError = null,
-        canSubmit = false,
-        isLoading = false,
-        onSubmit = { },
-        onGoToLogin = { }
+        uiState = RegisterUserUiModel(
+            email = "",
+            emailError = null,
+            username = "",
+            usernameError = null,
+            password = "",
+            passwordError = null,
+            isLoading = false,
+        ),
+        onIntent = {}
     )
 }

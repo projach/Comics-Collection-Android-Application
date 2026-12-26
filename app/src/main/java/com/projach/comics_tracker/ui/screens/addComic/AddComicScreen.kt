@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.projach.comics_tracker.R
+import com.projach.comics_tracker.ui.composables.ComicsScaffold
 import com.projach.comics_tracker.ui.composables.ComicsTextField
 import com.projach.comics_tracker.ui.composables.DatePicker
 import com.projach.comics_tracker.ui.composables.Loader
@@ -50,10 +53,28 @@ import com.projach.comics_tracker.ui.composables.models.FieldType
 fun AddComicScreen(viewModel: AddComicViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Content(
-        uiState = uiState,
-        onIntent = viewModel::onIntent
-    )
+    ComicsScaffold(
+        title = {
+            Text(
+                text = stringResource(R.string.add_comic_title),
+                style = MaterialTheme.typography.titleLarge
+            )
+        },
+        navigationIcon = {
+            IconButton(
+                onClick = { viewModel.onIntent(AddComicIntent.OnGoBack) }
+            ) {
+                Icon(painterResource(R.drawable.arrow_back_24px), contentDescription = null)
+            }
+        }
+    ) { modifier ->
+        Box(modifier = modifier) {
+            Content(
+                uiState = uiState,
+                onIntent = viewModel::onIntent
+            )
+        }
+    }
 }
 
 @Composable
@@ -234,7 +255,7 @@ private fun AddComicFormList(
 
         Button(
             onClick = {
-                onIntent(AddComicIntent.Submit)
+                onIntent(AddComicIntent.OnSubmit)
                 focusManager.clearFocus()
             },
             enabled = uiState.formIsValid,

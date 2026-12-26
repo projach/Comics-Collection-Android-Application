@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,28 +48,58 @@ import com.projach.comics_tracker.R
 import com.projach.comics_tracker.domain.models.ComicModel
 import com.projach.comics_tracker.ui.composables.ComicItem
 import com.projach.comics_tracker.ui.composables.ComicItemSkeleton
+import com.projach.comics_tracker.ui.composables.ComicsScaffold
 import com.projach.comics_tracker.ui.composables.Loader
 
 @Composable
 fun ComicsScreen(viewModel: ComicsViewModel) {
     val comics = viewModel.comics.collectAsLazyPagingItems()
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()
-    Content(
-        comics = comics,
-        isLoading = uiState.value.isLoading,
-        onDeleteComic = {
-            viewModel.onIntent(ComicsIntent.DeleteComic(id = it, onDelete = { comics.refresh() }))
+
+    ComicsScaffold(
+        title = {
+            Text(
+                text = stringResource(R.string.comics_my_comics),
+                style = MaterialTheme.typography.titleLarge
+            )
         },
-        onComicClick = {
-            viewModel.onIntent(ComicsIntent.ComicClick(it))
+        actions = {
+            IconButton(onClick = { viewModel.onIntent(ComicsIntent.OnLogout) }) {
+                Icon(painterResource(R.drawable.logout_24px), contentDescription = null)
+            }
         },
-        onLogoutClick = {
-            viewModel.onIntent(ComicsIntent.Logout)
-        },
-        onAddNewComic = {
-            viewModel.onIntent(ComicsIntent.AddNewComic)
+        floatingActionButton = {
+            if (comics.itemCount != 0) {
+                FloatingActionButton(
+                    onClick = { viewModel.onIntent(ComicsIntent.OnAddNewComic) },
+                    modifier = Modifier
+                        .padding(40.dp)
+                ) {
+                    Icon(painter = painterResource(R.drawable.add_24px), contentDescription = null)
+                }
+            }
         }
-    )
+    ) { modifier ->
+        Box(modifier = modifier) {
+            Content(
+                comics = comics,
+                isLoading = uiState.value.isLoading,
+                onDeleteComic = {
+                    viewModel.onIntent(
+                        ComicsIntent.OnDeleteComic(
+                            id = it,
+                            onDelete = { comics.refresh() })
+                    )
+                },
+                onComicClick = {
+                    viewModel.onIntent(ComicsIntent.OnComicClick(it))
+                },
+                onAddNewComic = {
+                    viewModel.onIntent(ComicsIntent.OnAddNewComic)
+                }
+            )
+        }
+    }
 }
 
 @Composable
@@ -79,7 +108,6 @@ fun Content(
     isLoading: Boolean,
     onDeleteComic: (id: Int) -> Unit,
     onComicClick: (id: Int) -> Unit,
-    onLogoutClick: () -> Unit,
     onAddNewComic: () -> Unit
 ) {
     Loader(isLoading)
@@ -90,22 +118,6 @@ fun Content(
                 .fillMaxSize()
                 .padding(horizontal = 12.dp, vertical = 20.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.comics_my_comics),
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = onLogoutClick) {
-                    Icon(painterResource(R.drawable.logout_24px), contentDescription = null)
-                }
-            }
-
-            Spacer(Modifier.height(6.dp))
-
             //TODO(add search box after https://github.com/projach/ComicsDB/issues/33 is finished to get the search from server)
 
             ComicsList(
@@ -114,16 +126,6 @@ fun Content(
                 onComicClick = onComicClick,
                 onAddNewComic = onAddNewComic
             )
-        }
-        if (comics.itemCount != 0) {
-            FloatingActionButton(
-                onClick = onAddNewComic,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(40.dp)
-            ) {
-                Icon(painter = painterResource(R.drawable.add_24px), contentDescription = null)
-            }
         }
     }
 }

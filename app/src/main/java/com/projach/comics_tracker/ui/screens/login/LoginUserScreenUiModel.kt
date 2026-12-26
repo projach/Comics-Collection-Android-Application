@@ -1,17 +1,16 @@
 package com.projach.comics_tracker.ui.screens.login
 
-import com.projach.comics_tracker.domain.validation.PasswordValidationError
-import com.projach.comics_tracker.domain.validation.UsernameValidationError
+import androidx.annotation.StringRes
 import com.projach.comics_tracker.domain.validation.validatePassword
 import com.projach.comics_tracker.domain.validation.validateUsername
 
 data class LoginUserScreenUiModel(
     val username: String = "",
-    val usernameError: UsernameValidationError? = null,
+    @StringRes val usernameError: Int? = null,
     val password: String = "",
-    val passwordError: PasswordValidationError? = null,
+    @StringRes val passwordError: Int? = null,
     val isLoading: Boolean = false,
-    val error: String? = null
+    @StringRes val error: Int? = null
 ) {
     val formIsValid: Boolean
         get() = validateUsername(username) == null &&

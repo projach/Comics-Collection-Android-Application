@@ -1,23 +1,25 @@
 package com.projach.comics_tracker.ui.screens.login
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.projach.comics_tracker.core.Logger
+import com.projach.comics_tracker.R
 import com.projach.comics_tracker.data.session.SessionManager
+import com.projach.comics_tracker.domain.dataResult.CommonDataError
 import com.projach.comics_tracker.domain.dataResult.InvalidUsernameOrPassword
-import com.projach.comics_tracker.domain.dataResult.NetworkUserDataError
-import com.projach.comics_tracker.domain.dataResult.ServerUserDataError
 import com.projach.comics_tracker.domain.dataResult.onError
 import com.projach.comics_tracker.domain.dataResult.onSuccess
 import com.projach.comics_tracker.domain.repository.AuthRepository
 import com.projach.comics_tracker.domain.validation.validatePassword
 import com.projach.comics_tracker.domain.validation.validateUsername
+import com.projach.comics_tracker.ui.error.toStringRes
 import com.projach.comics_tracker.ui.navigation.NavigationAction
 import com.projach.comics_tracker.ui.navigation.Screen
 import com.projach.comics_tracker.ui.screens.login.LoginUserEffect.Navigate
 import com.projach.comics_tracker.ui.screens.login.LoginUserEffect.ShowError
+import com.projach.comics_tracker.ui.validation.toStringRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -33,12 +35,12 @@ sealed interface LoginUserIntent {
     data class OnUsernameChanged(val value: String) : LoginUserIntent
     data class OnPasswordChanged(val value: String) : LoginUserIntent
     object OnSubmit : LoginUserIntent
-    object GoToRegister : LoginUserIntent
+    object OnGoToRegister : LoginUserIntent
 }
 
 sealed interface LoginUserEffect {
     data class Navigate(val navigation: NavigationAction) : LoginUserEffect
-    data class ShowError(val message: String) : LoginUserEffect
+    data class ShowError(@StringRes val message: Int) : LoginUserEffect
 }
 
 @HiltViewModel
@@ -67,7 +69,7 @@ class LoginUserViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         password = intent.value,
-                        passwordError = validatePassword(intent.value),
+                        passwordError = validatePassword(intent.value)?.toStringRes(),
                         error = null
                     )
                 }
@@ -77,7 +79,7 @@ class LoginUserViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         username = intent.value,
-                        usernameError = validateUsername(intent.value),
+                        usernameError = validateUsername(intent.value)?.toStringRes(),
                         error = null
                     )
                 }
@@ -85,7 +87,7 @@ class LoginUserViewModel @Inject constructor(
 
             LoginUserIntent.OnSubmit -> onSubmit()
 
-            LoginUserIntent.GoToRegister -> goToRegister()
+            LoginUserIntent.OnGoToRegister -> goToRegister()
         }
     }
 
@@ -124,21 +126,11 @@ class LoginUserViewModel @Inject constructor(
                         it.copy(isLoading = false)
                     }
                     when (error) {
-                        NetworkUserDataError.NoInternet,
-                        NetworkUserDataError.Timeout,
-                        ServerUserDataError.Internal,
-                        ServerUserDataError.Unavailable -> {
-                            _effect.send(ShowError("Please try again there was a network error"))
-                        }
-
-                        is ServerUserDataError.Unknown -> {
-                            Logger.e("LOGIN_USER_VIEWMODEL", "We got error with code ${error.code}")
-                            _effect.send(ShowError("Please try again there was a network error"))
-                        }
+                        is CommonDataError -> _effect.send(ShowError(error.toStringRes()))
 
                         InvalidUsernameOrPassword -> {
                             _uiState.update {
-                                it.copy(error = "Invalid username or password")
+                                it.copy(error = R.string.login_user_invalid_username_or_password)
                             }
                         }
                     }

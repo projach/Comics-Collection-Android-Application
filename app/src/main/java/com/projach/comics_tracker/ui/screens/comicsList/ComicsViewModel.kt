@@ -23,10 +23,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 sealed interface ComicsIntent {
-    object Logout : ComicsIntent
-    data class ComicClick(val id: Int) : ComicsIntent
-    data class DeleteComic(val id: Int, val onDelete: () -> Unit) : ComicsIntent
-    object AddNewComic : ComicsIntent
+    object OnLogout : ComicsIntent
+    data class OnComicClick(val id: Int) : ComicsIntent
+    data class OnDeleteComic(val id: Int, val onDelete: () -> Unit) : ComicsIntent
+    object OnAddNewComic : ComicsIntent
 }
 
 sealed interface ComicsEffect {
@@ -49,11 +49,11 @@ class ComicsViewModel @Inject constructor(
 
     fun onIntent(intent: ComicsIntent) {
         when (intent) {
-            is ComicsIntent.ComicClick -> {
+            is ComicsIntent.OnComicClick -> {
 
             }
 
-            is ComicsIntent.DeleteComic -> {
+            is ComicsIntent.OnDeleteComic -> {
                 _uiState.update {
                     it.copy(isLoading = true)
                 }
@@ -72,11 +72,11 @@ class ComicsViewModel @Inject constructor(
                 }
             }
 
-            ComicsIntent.Logout -> {
+            ComicsIntent.OnLogout -> {
                 sessionManager.logout()
             }
 
-            ComicsIntent.AddNewComic -> {
+            ComicsIntent.OnAddNewComic -> {
                 viewModelScope.launch {
                     _effect.send(ComicsEffect.Navigate(NavigationAction.NavigateTo(Screen.AddComicScreen)))
                 }

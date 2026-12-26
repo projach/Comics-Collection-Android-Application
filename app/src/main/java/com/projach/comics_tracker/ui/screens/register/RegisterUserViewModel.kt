@@ -1,23 +1,27 @@
 package com.projach.comics_tracker.ui.screens.register
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.projach.comics_tracker.R
 import com.projach.comics_tracker.core.Logger
 import com.projach.comics_tracker.domain.dataResult.Conflict
+import com.projach.comics_tracker.domain.dataResult.ConflictField
 import com.projach.comics_tracker.domain.dataResult.NetworkUserDataError
 import com.projach.comics_tracker.domain.dataResult.RegisterUserDataError
 import com.projach.comics_tracker.domain.dataResult.ServerUserDataError
-import com.projach.comics_tracker.domain.dataResult.TooManyRequests
 import com.projach.comics_tracker.domain.dataResult.onError
 import com.projach.comics_tracker.domain.dataResult.onSuccess
 import com.projach.comics_tracker.domain.repository.AuthRepository
 import com.projach.comics_tracker.domain.validation.EmailValidationError
+import com.projach.comics_tracker.domain.validation.UsernameValidationError
 import com.projach.comics_tracker.domain.validation.validateEmail
 import com.projach.comics_tracker.domain.validation.validatePassword
 import com.projach.comics_tracker.domain.validation.validateUsername
 import com.projach.comics_tracker.ui.navigation.NavigationAction
 import com.projach.comics_tracker.ui.navigation.Screen
 import com.projach.comics_tracker.ui.screens.register.RegisterEffect.ShowError
+import com.projach.comics_tracker.ui.validation.toStringRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -29,15 +33,15 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 sealed interface RegisterUserIntent {
-    data class EmailChanged(val value: String) : RegisterUserIntent
-    data class PasswordChanged(val value: String) : RegisterUserIntent
-    data class UsernameChanged(val value: String) : RegisterUserIntent
-    object Submit : RegisterUserIntent
-    object NavigateToLogin : RegisterUserIntent
+    data class OnEmailChanged(val value: String) : RegisterUserIntent
+    data class OnPasswordChanged(val value: String) : RegisterUserIntent
+    data class OnUsernameChanged(val value: String) : RegisterUserIntent
+    object OnSubmit : RegisterUserIntent
+    object OnNavigateToLogin : RegisterUserIntent
 }
 
 sealed interface RegisterEffect {
-    data class ShowError(val message: String) : RegisterEffect
+    data class ShowError(@StringRes val message: Int) : RegisterEffect
     data class Navigate(val navigation: NavigationAction) : RegisterEffect
 }
 
@@ -53,25 +57,34 @@ class RegisterUserViewModel @Inject constructor(
 
     fun onIntent(intent: RegisterUserIntent) {
         when (intent) {
-            is RegisterUserIntent.EmailChanged -> {
+            is RegisterUserIntent.OnEmailChanged -> {
                 _uiState.update {
-                    it.copy(email = intent.value, emailError = validateEmail(intent.value))
+                    it.copy(
+                        email = intent.value,
+                        emailError = validateEmail(intent.value)?.toStringRes()
+                    )
                 }
             }
 
-            is RegisterUserIntent.PasswordChanged -> {
+            is RegisterUserIntent.OnPasswordChanged -> {
                 _uiState.update {
-                    it.copy(password = intent.value, passwordError = validatePassword(intent.value))
+                    it.copy(
+                        password = intent.value,
+                        passwordError = validatePassword(intent.value)?.toStringRes()
+                    )
                 }
             }
 
-            is RegisterUserIntent.UsernameChanged -> {
+            is RegisterUserIntent.OnUsernameChanged -> {
                 _uiState.update {
-                    it.copy(username = intent.value, usernameError = validateUsername(intent.value))
+                    it.copy(
+                        username = intent.value,
+                        usernameError = validateUsername(intent.value)?.toStringRes()
+                    )
                 }
             }
 
-            RegisterUserIntent.NavigateToLogin -> {
+            RegisterUserIntent.OnNavigateToLogin -> {
                 viewModelScope.launch {
                     _effect.send(
                         RegisterEffect.Navigate(
@@ -83,7 +96,7 @@ class RegisterUserViewModel @Inject constructor(
                 }
             }
 
-            RegisterUserIntent.Submit -> {
+            RegisterUserIntent.OnSubmit -> {
                 submitForm()
             }
         }
@@ -102,7 +115,7 @@ class RegisterUserViewModel @Inject constructor(
                 ).onSuccess {
                     Logger.d(
                         "RegisterUserViewModel",
-                        "Successful register navigating to login screen"
+                        "Successful register navigating to otp screen"
                     )
                     _effect.send(
                         RegisterEffect.Navigate(
@@ -126,40 +139,29 @@ class RegisterUserViewModel @Inject constructor(
     private suspend fun handleResponseErrors(error: RegisterUserDataError) {
         when (error) {
             is Conflict -> {
-                when {
-                    error.message.lowercase()
-                        .contains("email") -> _uiState.update {
-                        it.copy(emailError = EmailValidationError.Conflict)
+                when (error.field) {
+                    ConflictField.EMAIL -> _uiState.update {
+                        it.copy(emailError = EmailValidationError.Conflict.toStringRes())
                     }
 
-                    error.message.lowercase()
-                        .contains("username") -> _uiState.update {
-                        it.copy(emailError = EmailValidationError.Conflict)
+                    ConflictField.USERNAME -> _uiState.update {
+                        it.copy(usernameError = UsernameValidationError.Conflict.toStringRes())
                     }
 
                     else -> {
-                        _effect.send(ShowError("Email or Username already exists"))
+                        _effect.send(ShowError(R.string.register_username_or_email_taken))
                     }
                 }
             }
 
-            ServerUserDataError.Unavailable, ServerUserDataError.Internal, NetworkUserDataError.Timeout, NetworkUserDataError.NoInternet -> _effect.send(
-                ShowError("There is a connection issue please try again")
+            ServerUserDataError.Unavailable, ServerUserDataError.Internal, NetworkUserDataError.Timeout, NetworkUserDataError.NoInternet
+                -> _effect.send(
+                ShowError(R.string.connection_issue)
             ).also { Logger.e("RegisterUserViewModel", "We have error $error") }
-
-            is TooManyRequests -> _effect.send(
-                ShowError(
-                    "You need to wait for ${error.retryAfterRemainingSeconds} to try again with this email/username"
-                )
-            )
 
             is ServerUserDataError.Unknown -> {
                 Logger.e("RegisterUserViewModel", "Unknown error in register call ${error.code}")
-                _effect.send(
-                    ShowError(
-                        "There was an error please try again!"
-                    )
-                )
+                _effect.send(ShowError(R.string.unknown_error))
             }
         }
     }
