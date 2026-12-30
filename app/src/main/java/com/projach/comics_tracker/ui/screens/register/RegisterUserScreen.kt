@@ -50,19 +50,6 @@ fun RegisterUserScreen(viewModel: RegisterUserViewModel) {
             Content(
                 uiState.value,
                 onIntent = viewModel::onIntent
-//                emailText = uiState.value.email,
-//                onEmailChanged = { viewModel.onIntent(RegisterUserIntent.EmailChanged(it)) },
-//                emailError = uiState.value.emailError,
-//                usernameText = uiState.value.username,
-//                onUsernameChanged = { viewModel.onIntent(RegisterUserIntent.UsernameChanged(it)) },
-//                usernameError = uiState.value.usernameError,
-//                passwordText = uiState.value.password,
-//                onPasswordChanged = { viewModel.onIntent(RegisterUserIntent.PasswordChanged(it)) },
-//                passwordError = uiState.value.passwordError,
-//                canSubmit = uiState.value.formIsValid,
-//                isLoading = uiState.value.isLoading,
-//                onSubmit = { viewModel.onIntent(intent = RegisterUserIntent.Submit) },
-//                onGoToLogin = { viewModel.onIntent(intent = RegisterUserIntent.NavigateToLogin) }
             )
         }
     }
