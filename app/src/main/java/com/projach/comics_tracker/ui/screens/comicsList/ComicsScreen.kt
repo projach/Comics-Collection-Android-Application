@@ -1,5 +1,6 @@
 package com.projach.comics_tracker.ui.screens.comicsList
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -33,9 +36,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,12 +53,14 @@ import com.projach.comics_tracker.domain.models.ComicModel
 import com.projach.comics_tracker.ui.composables.ComicItem
 import com.projach.comics_tracker.ui.composables.ComicItemSkeleton
 import com.projach.comics_tracker.ui.composables.ComicsScaffold
+import com.projach.comics_tracker.ui.composables.ComicsTextField
 import com.projach.comics_tracker.ui.composables.Loader
+import com.projach.comics_tracker.ui.composables.models.ComicsTextFieldUiModel
 
 @Composable
 fun ComicsScreen(viewModel: ComicsViewModel) {
     val comics = viewModel.comics.collectAsLazyPagingItems()
-    val uiState = viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     ComicsScaffold(
         title = {
@@ -83,20 +89,8 @@ fun ComicsScreen(viewModel: ComicsViewModel) {
         Box(modifier = modifier) {
             Content(
                 comics = comics,
-                isLoading = uiState.value.isLoading,
-                onDeleteComic = {
-                    viewModel.onIntent(
-                        ComicsIntent.OnDeleteComic(
-                            id = it,
-                            onDelete = { comics.refresh() })
-                    )
-                },
-                onComicClick = {
-                    viewModel.onIntent(ComicsIntent.OnComicClick(it))
-                },
-                onAddNewComic = {
-                    viewModel.onIntent(ComicsIntent.OnAddNewComic)
-                }
+                uiState = uiState,
+                onIntent = viewModel::onIntent,
             )
         }
     }
@@ -105,12 +99,15 @@ fun ComicsScreen(viewModel: ComicsViewModel) {
 @Composable
 fun Content(
     comics: LazyPagingItems<ComicModel>,
-    isLoading: Boolean,
-    onDeleteComic: (id: Int) -> Unit,
-    onComicClick: (id: Int) -> Unit,
-    onAddNewComic: () -> Unit
+    uiState: ComicsUiState,
+    onIntent: (ComicsIntent) -> Unit
 ) {
-    Loader(isLoading)
+    val focusManager = LocalFocusManager.current
+    var hasComics by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(comics.itemCount) { if (comics.itemCount > 0) hasComics = true }
+    val showSearch = hasComics || uiState.searchText.trim().isNotEmpty()
+
+    Loader(uiState.isLoading)
 
     Box {
         Column(
@@ -118,13 +115,28 @@ fun Content(
                 .fillMaxSize()
                 .padding(horizontal = 12.dp, vertical = 20.dp)
         ) {
-            //TODO(add search box after https://github.com/projach/ComicsDB/issues/33 is finished to get the search from server)
-
+            if (showSearch) {
+                ComicsTextField(
+                    ComicsTextFieldUiModel(
+                        text = uiState.searchText,
+                        hint = stringResource(R.string.comics_search_hint),
+                        onValueChanged = { onIntent(ComicsIntent.OnSearchComicTextChange(it)) }
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            focusManager.clearFocus()
+                        }
+                    )
+                )
+            }
             ComicsList(
                 comics = comics,
-                onDeleteComic = onDeleteComic,
-                onComicClick = onComicClick,
-                onAddNewComic = onAddNewComic
+                onIntent = onIntent,
+                isSearching = uiState.isSearching()
             )
         }
     }
@@ -133,9 +145,8 @@ fun Content(
 @Composable
 private fun ComicsList(
     comics: LazyPagingItems<ComicModel>,
-    onDeleteComic: (id: Int) -> Unit,
-    onComicClick: (id: Int) -> Unit,
-    onAddNewComic: () -> Unit
+    onIntent: (ComicsIntent) -> Unit,
+    isSearching: Boolean
 ) {
     val refresh = comics.loadState.refresh
     val isEmpty = comics.itemCount == 0
@@ -166,8 +177,8 @@ private fun ComicsList(
     ) {
         when {
             isEmpty && showError -> MessageContent(
-                icon = painterResource(R.drawable.cloud_off_24px),
-                actionIcon = painterResource(R.drawable.refresh_24px),
+                icon = R.drawable.cloud_off_24px,
+                actionIcon = R.drawable.refresh_24px,
                 title = stringResource(R.string.comics_fetch_error_title),
                 description = stringResource(R.string.comics_fetch_error_desc),
                 actionLabel = stringResource(R.string.comics_retry),
@@ -182,17 +193,37 @@ private fun ComicsList(
                 ) { skeletons(6) }
             }
 
+            isEmpty && isSearching -> MessageContent(
+                icon = R.drawable.file_copy_off_24px,
+                title = stringResource(R.string.comics_search_empty_title),
+                description = stringResource(R.string.comics_search_empty_description)
+            )
+
             isEmpty -> MessageContent(
-                icon = painterResource(R.drawable.menu_book_24px),
-                actionIcon = painterResource(R.drawable.add_24px),
+                icon = R.drawable.menu_book_24px,
+                actionIcon = R.drawable.add_24px,
                 title = stringResource(R.string.comics_empty_title),
                 description = stringResource(R.string.comics_empty_desc),
                 actionLabel = stringResource(R.string.comics_add_comic),
                 isLoading = false,
-                onAction = onAddNewComic
+                onAction = { onIntent(ComicsIntent.OnAddNewComic) }
             )
 
-            else -> ItemsList(comics, onDeleteComic, onComicClick)
+            else -> {
+                Column {
+                    ItemsList(
+                        comics,
+                        onDeleteComic = {
+                            onIntent(
+                                ComicsIntent.OnDeleteComic(
+                                    id = it,
+                                    onDelete = { comics.refresh() })
+                            )
+                        },
+                        onComicClick = { onIntent(ComicsIntent.OnComicClick(it)) }
+                    )
+                }
+            }
         }
     }
 }
@@ -242,13 +273,13 @@ private fun LazyListScope.skeletons(count: Int) {
 
 @Composable
 private fun MessageContent(
-    icon: Painter,
-    actionIcon: Painter,
+    @DrawableRes icon: Int? = null,
+    @DrawableRes actionIcon: Int? = null,
     title: String,
     description: String,
-    actionLabel: String,
-    isLoading: Boolean,
-    onAction: () -> Unit,
+    actionLabel: String? = null,
+    isLoading: Boolean = false,
+    onAction: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -258,24 +289,26 @@ private fun MessageContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(96.dp)
-                .background(
-                    MaterialTheme.colorScheme.surfaceVariant,
-                    CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = icon,
-                contentDescription = null,
-                modifier = Modifier.size(44.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        icon?.let {
+            Box(
+                modifier = Modifier
+                    .size(96.dp)
+                    .background(
+                        MaterialTheme.colorScheme.surfaceVariant,
+                        CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(44.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
-        Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(24.dp))
+        }
 
         Text(
             text = title,
@@ -292,19 +325,23 @@ private fun MessageContent(
             textAlign = TextAlign.Center
         )
 
-        Spacer(Modifier.height(24.dp))
+        actionIcon?.let {
+            Spacer(Modifier.height(24.dp))
 
-        FilledTonalButton(onClick = onAction, enabled = !isLoading) {
-            if (isLoading) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-            } else {
-                Icon(
-                    painter = actionIcon,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(actionLabel)
+            FilledTonalButton(onClick = onAction, enabled = !isLoading) {
+                if (isLoading) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(
+                        painter = painterResource(it),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    actionLabel?.let { label ->
+                        Text(label)
+                    }
+                }
             }
         }
     }

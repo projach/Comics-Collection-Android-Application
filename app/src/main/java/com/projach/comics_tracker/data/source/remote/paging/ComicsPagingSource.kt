@@ -5,17 +5,16 @@ import androidx.paging.PagingState
 import com.projach.comics_tracker.domain.dataResult.DataError
 import com.projach.comics_tracker.domain.dataResult.DataResult
 import com.projach.comics_tracker.domain.models.ComicModel
-import com.projach.comics_tracker.domain.repository.ComicsRepository
 
 class ComicsPagingSource(
-    private val repository: ComicsRepository
+    private val loadPage: suspend (offset: Int, limit: Int) -> DataResult<List<ComicModel>, DataError>
 ) : PagingSource<Int, ComicModel>() {
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ComicModel> {
         val offset = params.key ?: 0
         val limit = params.loadSize.coerceAtMost(100)
 
-        return when (val result = repository.getComics(offset, limit)) {
+        return when (val result = loadPage(offset, limit)) {
             is DataResult.Success -> LoadResult.Page(
                 data = result.data,
                 prevKey = null,
@@ -26,8 +25,7 @@ class ComicsPagingSource(
         }
     }
 
-    override fun getRefreshKey(state: PagingState<Int, ComicModel>): Int? =
-        state.anchorPosition?.let { maxOf(0, it - state.config.initialLoadSize / 2) }
+    override fun getRefreshKey(state: PagingState<Int, ComicModel>): Int? = null
 }
 
 class PagingException(val error: DataError) : Throwable()

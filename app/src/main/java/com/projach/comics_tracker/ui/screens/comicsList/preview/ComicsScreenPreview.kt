@@ -5,6 +5,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.projach.comics_tracker.domain.models.ComicModel
+import com.projach.comics_tracker.ui.screens.comicsList.ComicsUiState
 import com.projach.comics_tracker.ui.screens.comicsList.Content
 import kotlinx.coroutines.flow.flowOf
 
@@ -14,10 +15,8 @@ fun ComicsScreenPreview() {
     val comics = flowOf(PagingData.from(previewComics)).collectAsLazyPagingItems()
     Content(
         comics = comics,
-        isLoading = false,
-        onDeleteComic = {},
-        onComicClick = {},
-        onAddNewComic = {}
+        uiState = ComicsUiState(),
+        onIntent = {}
     )
 }
 

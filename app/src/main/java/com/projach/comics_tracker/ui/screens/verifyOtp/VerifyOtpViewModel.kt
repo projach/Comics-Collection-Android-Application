@@ -43,7 +43,7 @@ sealed interface VerifyOtpEffect {
 
 @HiltViewModel
 class OtpViewModel @Inject constructor(
-    val authRepository: AuthRepository,
+    private val authRepository: AuthRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(VerifyOtpUiModel())

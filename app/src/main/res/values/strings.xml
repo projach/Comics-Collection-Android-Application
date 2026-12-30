@@ -51,6 +51,9 @@
     <string name="comics_fetch_error_desc">There was a connection error.</string>
     <string name="comics_empty_title">No comics yet</string>
     <string name="comics_empty_desc">Tap + to add your first one.</string>
+    <string name="comics_search_hint">Search your comics</string>
+    <string name="comics_search_empty_title">Could not find any comics</string>
+    <string name="comics_search_empty_description">Please search with other criteria</string>
     <string name="add_comic_comic_name_label">Comic Name *</string>
     <string name="add_comic_comic_name_hint">Enter comic name</string>
     <string name="add_comic_writer_label">Writer *</string>

@@ -7,7 +7,11 @@ import com.projach.comics_tracker.domain.models.ComicModel
 import kotlinx.datetime.LocalDate
 
 interface ComicsRepository {
-    suspend fun getComics(offset: Int, limit: Int): DataResult<List<ComicModel>, DataError>
+    suspend fun getComics(
+        offset: Int,
+        limit: Int,
+        search: String? = null
+    ): DataResult<List<ComicModel>, DataError>
     suspend fun deleteComic(id: Int): DataResult<Unit, DataError>
     suspend fun addComic(
         issue: Int,

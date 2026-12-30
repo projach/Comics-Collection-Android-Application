@@ -15,7 +15,8 @@ interface ComicsApi {
     @GET(COMICS)
     suspend fun getComics(
         @Query("offset") offset: Int,
-        @Query("limit") limit: Int
+        @Query("limit") limit: Int,
+        @Query("search") search: String?
     ): Response<List<ComicResponseDto>>
 
     @DELETE("$COMICS/{id}")

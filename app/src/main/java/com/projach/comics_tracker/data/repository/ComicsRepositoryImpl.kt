@@ -20,11 +20,12 @@ class ComicsRepositoryImpl @Inject constructor(
 ) : ComicsRepository {
     override suspend fun getComics(
         offset: Int,
-        limit: Int
+        limit: Int,
+        search: String?
     ): DataResult<List<ComicModel>, DataError> =
         safeApiCall(
             commonError = { it },
-            call = { comicsApi.getComics(offset, limit) }
+            call = { comicsApi.getComics(offset, limit, search) }
         ).map {
             it.map { comic ->
                 comic.toModel()
