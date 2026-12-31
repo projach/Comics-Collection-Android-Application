@@ -16,7 +16,7 @@ import javax.inject.Inject
 class ComicsUseCase @Inject constructor(
     private val repository: ComicsRepository
 ) {
-    fun getComics(search: String?): Flow<PagingData<ComicModel>> {
+    fun getComics(search: String?, onHasComics: (Boolean) -> Unit): Flow<PagingData<ComicModel>> {
         return Pager(
             config = PagingConfig(
                 pageSize = 20,
@@ -26,7 +26,11 @@ class ComicsUseCase @Inject constructor(
             ),
             pagingSourceFactory = {
                 ComicsPagingSource { offset, limit ->
-                    repository.getComics(offset = offset, limit = limit, search = search)
+                    val result = repository.getComics(offset, limit, search)
+                    if (search == null && offset == 0 && result is DataResult.Success) {
+                        onHasComics(result.data.isNotEmpty())
+                    }
+                    result
                 }
             }
         ).flow

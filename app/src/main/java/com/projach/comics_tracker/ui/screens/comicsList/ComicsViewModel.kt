@@ -55,7 +55,11 @@ class ComicsViewModel @Inject constructor(
         .map { state -> state.searchText.trim().takeIf { it.length >= 2 } }
         .debounce { query -> if (query == null) 0L else 800L }
         .distinctUntilChanged()
-        .flatMapLatest { query -> comicsUseCase.getComics(query) }
+        .flatMapLatest { query ->
+            comicsUseCase.getComics(
+                search = query,
+                onHasComics = { hasComics -> _uiState.update { it.copy(hasComics = hasComics) } })
+        }
         .cachedIn(viewModelScope)
 
     private val _effect = Channel<ComicsEffect>(Channel.BUFFERED)

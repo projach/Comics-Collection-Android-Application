@@ -186,7 +186,7 @@ private fun ComicsList(
                 onAction = comics::refresh
             )
 
-            isEmpty && refresh is LoadState.Loading -> {
+            isEmpty && refresh is LoadState.Loading && !isSearching -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
